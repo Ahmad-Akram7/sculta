@@ -863,6 +863,11 @@ fn pipe_line_continuations_accept_lf_and_crlf() {
         s.strict_manifold = true;
         eval_script(&mut s, Dialect::Pipe, &src)
             .unwrap_or_else(|e| panic!("valid {newline:?} continuation rejected: {e}"));
-        assert!(s.get_part("p").is_some(), "part missing for {newline:?}");
+        assert!(s.get_part("p").is_ok(), "part missing for {newline:?}");
+
+        let err = pipe_err(&format!(
+            "p = box(1, 1, 1) \\\\{newline}  | bevel(vertical, 0.1){newline}@",
+        ));
+        assert!(err.starts_with("line 3:"), "wrong line after {newline:?} continuation: {err}");
     }
 }
