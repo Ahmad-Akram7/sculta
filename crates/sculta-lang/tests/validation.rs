@@ -866,7 +866,7 @@ fn pipe_line_continuations_accept_lf_and_crlf() {
         assert!(s.get_part("p").is_ok(), "part missing for {newline:?}");
 
         let err = pipe_err(&format!(
-            "p = box(1, 1, 1) \\\\{newline}  | bevel(vertical, 0.1){newline}@",
+            "p = box(1, 1, 1) \\{newline}  | bevel(vertical, 0.1){newline}@",
         ));
         assert!(err.starts_with("line 3:"), "wrong line after {newline:?} continuation: {err}");
     }
