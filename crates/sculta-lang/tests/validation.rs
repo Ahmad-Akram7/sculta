@@ -854,3 +854,15 @@ fn box_errors_state_the_exclusive_dimension_minimum() {
         assert!(err.contains("sx=") && err.contains("sy=") && err.contains("sz="), "{err}");
     }
 }
+
+#[test]
+fn pipe_line_continuations_accept_lf_and_crlf() {
+    for newline in ["\n", "\r\n"] {
+        let src = format!("p = box(1, 1, 1) \\{newline}  | bevel(vertical, 0.1){newline}");
+        let mut s = Scene::new();
+        s.strict_manifold = true;
+        eval_script(&mut s, Dialect::Pipe, &src)
+            .unwrap_or_else(|e| panic!("valid {newline:?} continuation rejected: {e}"));
+        assert!(s.get_part("p").is_some(), "part missing for {newline:?}");
+    }
+}

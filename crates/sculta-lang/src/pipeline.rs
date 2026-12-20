@@ -84,10 +84,22 @@ fn tokenize(src: &str) -> Result<Vec<(Tok, usize)>, String> {
             i += 1;
             continue;
         }
-        if c == '\\' && i + 1 < chars.len() && chars[i + 1] == '\n' {
-            i += 2;
-            line += 1;
-            continue;
+        if c == '\\' && i + 1 < chars.len() {
+            let newline_len = if chars[i + 1] == '\n' {
+                Some(2)
+            } else if chars[i + 1] == '\r'
+                && i + 2 < chars.len()
+                && chars[i + 2] == '\n'
+            {
+                Some(3)
+            } else {
+                None
+            };
+            if let Some(len) = newline_len {
+                i += len;
+                line += 1;
+                continue;
+            }
         }
         if c == '#' {
             while i < chars.len() && chars[i] != '\n' {
